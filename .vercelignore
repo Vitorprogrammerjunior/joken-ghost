@@ -3,6 +3,7 @@ legacy/
 tools/
 tests/
 server/
+apresentacao/
 .claude/
 node_modules/
 *.md
