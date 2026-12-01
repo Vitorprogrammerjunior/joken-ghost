@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JokenGhost: a evolução</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; background: #07060c; overflow: hidden; touch-action: manipulation; }
+  canvas { position: fixed; inset: 0; margin: auto; display: block; outline: none; }
+  body.idle { cursor: none; }
+  #load { position: fixed; inset: 0; display: grid; place-content: center; gap: 20px; justify-items: center; background: #07060c; color: #9b98ab; font: 16px monospace; transition: opacity .5s; z-index: 5; }
+  #load b { width: 320px; height: 16px; background: #1c1729; box-shadow: 0 0 0 4px #4a4559; display: block; }
+  #load i { display: block; height: 100%; width: 0; background: #a35fd9; transition: width .15s steps(4); }
+  #load.off { opacity: 0; pointer-events: none; }
+  #sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+</head>
+<body>
+<div id="load"><b><i></i></b><span>Acordando os fantasmas...</span></div>
+<div id="sr" aria-live="polite"></div>
+<script>/*BUNDLE*/</script>
+</body>
+</html>
