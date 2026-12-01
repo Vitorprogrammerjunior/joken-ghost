@@ -26,17 +26,17 @@ export class Modos extends Slide {
     this.cards = MODES.map(([ic, name, sub, c, rar], i) => {
       const col = i % 3, row = Math.floor(i / 3);
       const g = this.group({ x: 0, y: -620, z: 300 });
-      g.home = { x: (col - 1) * 330, y: 98 - row * 264 };
+      g.home = { x: (col - 1) * 380, y: 98 - row * 264 };
       g.back = this.sprite('card/card_verso', { scale: 3.1, order: 20 }, g);
       g.front = this.group({ ry: Math.PI }, g);
       g.front.visible = false;
       g.halo = this.glow(180, c, { alpha: 0.22, order: 18 }, g.front);
       this.sprite(`card/card_${rar}`, { scale: 3.1, order: 22 }, g.front);
       g.ic = this.sprite(`icon/${ic}`, { scale: 1.35, y: 18, z: 2, order: 24 }, g.front);
-      g.t = this.text(name, { size: 16, y: -58, z: 4, color: C.ink, outline: null, order: 26 }, g.front);
+      g.t = this.text(name, { size: 16, y: -48, z: 4, color: C.ink, outline: null, order: 26 }, g.front);
       g.t.s = Math.min(1, 108 / g.t.width);
       g.lab = this.text(name, { size: 32, x: g.home.x, y: g.home.y - 2, order: 130, color: c, shadow: C.ink2 }); g.lab.alpha = 0;
-      g.sub = this.text(sub, { size: 24, order: 131, x: g.home.x, y: g.home.y - 124, color: C.white }); g.sub.alpha = 0;
+      g.sub = this.text(sub, { size: 24, order: 131, x: g.home.x, y: g.home.y - 118, color: C.white }); g.sub.alpha = 0;
       return g;
     });
     this.k = -1;
@@ -73,7 +73,7 @@ export class Modos extends Slide {
   update(dt, t) {
     const m = this.deck.mouse ?? { x: 0, y: 0 };
     this.cards.forEach((g, i) => { g.rx = Math.sin(t * 1.2 + i) * 0.05 - m.y * 0.08; if (g.front.visible) { g.ry = Math.PI + Math.sin(t * 0.9 + i * 0.7) * 0.12 + m.x * 0.12; g.halo.alpha = 0.18 + Math.sin(t * 2 + i) * 0.08; } });
-    this.cam.x = Math.sin(t * 0.4) * 16;
+    this.cam.x = Math.sin(t * 0.4) * 6;
   }
 
   exit() {

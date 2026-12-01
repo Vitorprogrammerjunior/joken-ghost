@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
 <title>JokenGhost: a evolução</title>
+<script>
+  // Rota /apresentacao do site: só vale até 01/12/2026 (horário de Brasília). Aberto do computador, vale sempre.
+  if (location.protocol === 'https:' && Date.now() >= Date.parse('2026-12-02T00:00:00-03:00')) location.replace('/');
+</script>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { height: 100%; background: #07060c; overflow: hidden; touch-action: manipulation; }

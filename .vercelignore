@@ -3,7 +3,9 @@ legacy/
 tools/
 tests/
 server/
-apresentacao/
+# da apresentação só vai o arquivo da rota /apresentacao (roteiro e código ficam fora)
+apresentacao/*
+!apresentacao/jokenghost-apresentacao.html
 .claude/
 node_modules/
 *.md

@@ -12,6 +12,10 @@
       "dest": "/wiki.html"
     },
     {
+      "src": "/apresentacao/?",
+      "dest": "/apresentacao/jokenghost-apresentacao.html"
+    },
+    {
       "src": "/(.*)",
       "dest": "/$1"
     }
