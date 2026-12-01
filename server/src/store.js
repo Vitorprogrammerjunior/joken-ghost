@@ -537,13 +537,18 @@ class PgStore {
   async close() { await this.pool.end(); }
 }
 
+function createPool(url) {
+  const { Pool } = require('pg');
+  const ssl = /localhost|127\.0\.0\.1/.test(url) ? false : { rejectUnauthorized: false };
+  const pool = new Pool({ connectionString: url, ssl });
+  // o banco pode derrubar uma conexão parada; sem isto o processo inteiro cai (o pool abre outra sozinho)
+  pool.on('error', (err) => console.error('banco: conexão parada caiu:', err.message));
+  return pool;
+}
+
 async function createStore(env = process.env) {
-  if (env.DATABASE_URL) {
-    const { Pool } = require('pg');
-    const ssl = /localhost|127\.0\.0\.1/.test(env.DATABASE_URL) ? false : { rejectUnauthorized: false };
-    return new PgStore(new Pool({ connectionString: env.DATABASE_URL, ssl })).init();
-  }
+  if (env.DATABASE_URL) return new PgStore(createPool(env.DATABASE_URL)).init();
   return new JsonStore(env.DATA_FILE || path.join(__dirname, '..', 'data', 'players.json')).init();
 }
 
-module.exports = { createStore, JsonStore, PgStore, cleanNickname, nickKey, hashToken, blankPlayer };
+module.exports = { createStore, createPool, JsonStore, PgStore, cleanNickname, nickKey, hashToken, blankPlayer };

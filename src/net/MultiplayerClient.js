@@ -6,6 +6,7 @@ const TOKEN_KEY = 'jokenghost_mp_token';
 const NICK_KEY = 'jokenghost_mp_nick';
 const ACCOUNT_KEY = 'jokenghost_account'; // { id, nickname, providers } da última vez que o servidor respondeu
 const WAKE_LIMIT_MS = 120000; // o plano grátis do Render dorme e leva ~1 min para acordar
+const WELCOME_LIMIT_MS = 20000; // acordado, mas sem responder ao hello (ex.: banco fora do ar)
 
 const SERVER_EVENTS = [
   'welcome', 'profile', 'lobby', 'ranking', 'queue_state', 'season_reward',
@@ -53,6 +54,7 @@ export class MultiplayerClient extends EventBus {
     if (this.connected) return this.profile;
     if (typeof window.io !== 'function') throw new Error('Socket.io não carregou');
     await this.wake();
+    this.emit('connecting');
     return new Promise((resolve, reject) => {
       this.socket?.close();
       const s = window.io(serverUrl(), { transports: ['websocket', 'polling'], reconnection: true, timeout: 8000 });
@@ -60,9 +62,15 @@ export class MultiplayerClient extends EventBus {
       for (const ev of SERVER_EVENTS) s.on(ev, (data) => this.#receive(ev, data ?? {}));
       s.on('connect', () => s.emit('hello', { token: this.storage.getItem(TOKEN_KEY), nickname }));
       s.on('disconnect', () => this.emit('disconnected'));
-      const fail = (err) => { if (!this.profile) reject(err); };
+      // sem isso, um servidor que não manda 'welcome' deixaria a tela esperando para sempre
+      const limit = setTimeout(() => {
+        if (this.socket !== s) return; // já tem outra tentativa no lugar desta
+        s.close();
+        reject(new Error('Servidor não respondeu'));
+      }, WELCOME_LIMIT_MS);
+      const fail = (err) => { clearTimeout(limit); if (!this.profile) reject(err); };
       s.once('connect_error', fail);
-      this.once('welcome', () => resolve(this.profile));
+      this.once('welcome', () => { clearTimeout(limit); resolve(this.profile); });
     });
   }
 

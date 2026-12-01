@@ -5,7 +5,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { newDb } = require('pg-mem');
-const { JsonStore, PgStore, cleanNickname } = require('../src/store');
+const { JsonStore, PgStore, createPool, cleanNickname } = require('../src/store');
 
 async function exercise(store) {
   const a = await store.create('Vitor');
@@ -125,4 +125,13 @@ test('apelidos são limpos', () => {
   assert.equal(cleanNickname('<script>'), 'script');
   assert.match(cleanNickname(''), /^Caçador\d{4}$/);
   assert.equal(cleanNickname('x'.repeat(40)).length, 16);
+});
+
+test('banco derrubando uma conexão parada não derruba o servidor', async (t) => {
+  const pool = createPool('postgres://u:senha-secreta@localhost:1/db');
+  const logged = t.mock.method(console, 'error', () => {});
+  pool.emit('error', new Error('Connection terminated unexpectedly'), { connectionParameters: { password: 'senha-secreta' } });
+  assert.equal(logged.mock.callCount(), 1);
+  assert.doesNotMatch(JSON.stringify(logged.mock.calls[0].arguments), /senha-secreta/);
+  await pool.end();
 });
